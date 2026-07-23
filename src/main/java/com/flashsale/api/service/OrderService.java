@@ -1,5 +1,7 @@
 package com.flashsale.api.service;
 
+import com.flashsale.api.exception.OutOfStockException;
+import com.flashsale.api.exception.ResourceNotFoundException;
 import com.flashsale.api.model.Order;
 import com.flashsale.api.model.Product;
 import com.flashsale.api.repository.OrderRepository;
@@ -22,10 +24,10 @@ public class OrderService {
     @Transactional
     public Order createOrder(Long userId, Long productId, Integer quantity){
         Product product = productRepository.findById(productId)
-                .orElseThrow(()->new RuntimeException("Product not found!"));
+                .orElseThrow(()->new ResourceNotFoundException("Product not found!"));
 
         if (product.getStockCount()<quantity){
-            throw new RuntimeException("Product is out of stock!");
+            throw new OutOfStockException("Product is out of stock!");
         }
 
         product.setStockCount(product.getStockCount()-quantity);

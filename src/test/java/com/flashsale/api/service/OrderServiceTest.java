@@ -58,7 +58,7 @@ public class OrderServiceTest {
                 .thenReturn(java.util.Optional.of(product));
 
         // 2. Act & Assert (Verify that the exception is thrown)
-        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> {
+        Assertions.assertThrows(RuntimeException.class, () -> {
             orderService.createOrder(1L, 1L, 1); // Trying to buy 1 item when stock is 0
         });
 
