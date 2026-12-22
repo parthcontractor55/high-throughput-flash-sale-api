@@ -1,0 +1,8 @@
+{
+  "_comment": "ET. FOMC statement times; verify each year at federalreserve.gov. CPI and NFP print 08:30 ET, before the entry window. Add 10:00 ET releases and earnings reaction dates yourself.",
+  "macro": [
+    "2026-01-28T14:00", "2026-03-18T14:00", "2026-04-29T14:00", "2026-06-17T14:00",
+    "2026-07-29T14:00", "2026-09-16T14:00", "2026-10-28T14:00", "2026-12-09T14:00"
+  ],
+  "earnings_reaction_days": {"NVDA": [], "PLTR": []}
+}
