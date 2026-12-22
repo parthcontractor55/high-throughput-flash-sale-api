@@ -2,6 +2,9 @@
 
 IBKR paper only, with a Claude approval gate. Rules and audit: [STRATEGY.md](STRATEGY.md). Backtest: [RESULTS.md](RESULTS.md).
 
+> **Backtest verdict: the rules have no edge and lose to costs (-0.08R per trade, 2,482 trades, 2020-2026).** Use this for
+> paper testing and research only.
+
 ## Setup
 ```
 python3 -m venv .venv && source .venv/bin/activate     # Python 3.11+
