@@ -1,6 +1,29 @@
 # Backtest results
 
-**The rules lose money. Do not trade them with real funds.** Over 5.4 years the strategy averaged -0.08R per trade after
+**The original rules lose money. A simpler version made a small gain that is not proven. Do not use real funds.**
+
+## Follow-up: a simpler version
+Three versions were declared together, all trading only SPY and QQQ breakouts (no inside-range trades, no NVDA or PLTR),
+one trade per symbol per day. The best on 2020-2023 was then run once on 2024-2026. All numbers are after costs.
+
+| Version | Period | Trades | Win rate | Average R | 95% interval | Sum of P&L |
+|---|---|---|---|---|---|---|
+| Same exits (1.5R / 3R) | Oct 2020-2023 | 621 | 42.4% | +0.012 | -0.090 to 0.125 | +$2,621 |
+| Hold to the close | Oct 2020-2023 | 621 | 33.7% | +0.081 | -0.074 to 0.242 | +$11,429 |
+| **Wide targets (3R / 6R)**, chosen | Oct 2020-2023 | 621 | 35.4% | +0.085 | -0.054 to 0.233 | +$11,844 |
+| **Wide targets, check** | Jan 2024-Mar 2026 | 392 | 38.0% | **+0.063** | -0.104 to 0.240 | **+$7,641** |
+
+- The gain survived the check, but the interval includes zero, so it could still be luck.
+- It is small. $7,641 on $100,000 over 27 months compares with 36.8% for simply holding SPY (price only, no dividends).
+- The check is not perfectly clean: the idea of dropping Mode C, NVDA and PLTR came after seeing the full-period table below.
+- 2025 was slightly negative (-0.013R). Worst drawdown over the whole period was $8,854.
+- On the recent 40 sessions it made +$5,425 on 20 trades, far too few to mean anything.
+
+Run it with `--variant bo_wide_targets`.
+
+# Original rules
+
+**These lose money.** Over 5.4 years the strategy averaged -0.08R per trade after
 costs. With costs removed it averaged +0.007R, which is zero for practical purposes. There is no measurable edge.
 
 ## Main test: 26 Oct 2020 to 31 Mar 2026
@@ -50,7 +73,7 @@ kept 43 trades at +0.53R. The same filter lost money over 5.4 years, so treat th
   0.65 bps per side, NVDA/PLTR 2.1 bps). The FOMC blackout covers 2026 only.
 
 ## Method
-- Thresholds were set before testing and never tuned. No parameter was changed after seeing a result.
+- The original thresholds were set before testing and never tuned. The follow-up above is the only later change.
 - Intervals resample whole days, because trades on one day are related. The recent window resamples trades.
 - Data: public Hugging Face datasets, `CryptoSpartan/stocks_bars_1m` (QQQ, NVDA, PLTR) and `mito0o852/OHLCV-1m` (SPY). On
   one month of QQQ they differed by 0.002% in price on average. NVDA was adjusted for its 2021 and 2024 splits. Three bad

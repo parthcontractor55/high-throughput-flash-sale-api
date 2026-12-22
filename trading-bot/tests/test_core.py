@@ -578,3 +578,19 @@ def test_pipeline_fails_closed_without_market_data():
     assert p.view(at(10, 0)) is None and p.propose("SPY", at(10, 0), None, Quote(1, 1)) is None
     assert p.funnel["missing_market_data"] == 1
     assert build_context(d["SPY"], at(10, 0), S) is None
+
+
+def test_variants_restrict_symbols_modes_and_trades():
+    from config import with_variant
+    cfg = with_variant(Config(), "bo_same_exits")
+    assert cfg.risk.max_trades_per_symbol == 1 and Config().risk.max_trades_per_symbol == 2
+    store, ds = synthetic(3)
+    e = ReplayEngine(cfg, store, MockBrain(), TradeLogger())
+
+    async def f():
+        for d in ds:
+            await e.run_day(d)
+    run(f())
+    tr = e.log.trades()
+    assert tr and {t["symbol"] for t in tr} <= {"SPY", "QQQ"} and {t["mode"] for t in tr} <= {"A", "B"}
+    assert len({(t["day"], t["symbol"]) for t in tr}) == len(tr)

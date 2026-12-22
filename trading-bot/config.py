@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -48,6 +48,8 @@ PROFILES: dict[str, SymbolProfile] = {
 
 @dataclass(frozen=True)
 class StrategyConfig:
+    trade_symbols: tuple[str, ...] = SYMBOLS
+    mode_c: bool = True
     buffer_atr: float = 0.02
     max_wick_ratio: float = 0.40        # adverse wick / bar range on a breakout bar
     retest_lookback: int = 6            # 5m bars
@@ -124,6 +126,22 @@ class Config:
         s = self.strategy
         return any(e - timedelta(minutes=s.macro_before_min) <= now <= e + timedelta(minutes=s.macro_after_min)
                    for e in self.macro_events)
+
+
+_BREAKOUT = dict(trade_symbols=("SPY", "QQQ"), mode_c=False)
+# Declared together before any of them was run. All: SPY/QQQ breakouts only, one trade per symbol per day.
+VARIANTS: dict[str, StrategyConfig] = {
+    "default": StrategyConfig(),
+    "bo_same_exits": StrategyConfig(**_BREAKOUT),
+    "bo_wide_targets": StrategyConfig(**_BREAKOUT, t1_r=3.0, t2_r=6.0, trail_start_r=4.0, trail_gap_r=2.0),
+    "bo_hold_to_close": StrategyConfig(**_BREAKOUT, t1_r=50.0, t2_r=100.0),
+}
+
+
+def with_variant(cfg: Config, name: str) -> Config:
+    if name == "default":
+        return cfg
+    return replace(cfg, strategy=VARIANTS[name], risk=replace(cfg.risk, max_trades_per_symbol=1))
 
 
 def load_config(events_path: Path | None = None) -> Config:

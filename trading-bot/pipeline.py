@@ -56,6 +56,8 @@ class Pipeline:
     def _propose(self, symbol: str, now: datetime, v: MarketView | None, q: Quote | None) -> Signal | str:
         d, st, s = self.data[symbol], self.states[symbol], self.cfg.strategy
         st.tick(now, d.orb(now) is not None)
+        if symbol not in s.trade_symbols:
+            return "symbol_not_traded"
         if st.state is not State.READY:
             return f"state_{st.state.value.lower()}"
         if self.risk.day.halted:
@@ -70,7 +72,7 @@ class Pipeline:
         if self.event_day(symbol, c.gap_atr):
             return "earnings_or_gap"
         trend = v.regime in (Regime.ALIGNED_TREND_UP, Regime.ALIGNED_TREND_DOWN)
-        sig = detect(c, d.profile, s, not trend)
+        sig = detect(c, d.profile, s, s.mode_c and not trend)
         if isinstance(sig, str):
             return sig
         if st.flip_blocked(sig.side, sig.structure_ts, now, s):

@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from claude_brain import Brain, ClaudeBrain, MockBrain, slippage_ok
-from config import ET, PROFILES, SYMBOLS, Config, load_config
+from config import ET, PROFILES, SYMBOLS, VARIANTS, Config, load_config, with_variant
 from ibkr_client import FlattenError, IBKRClient, MinuteAggregator, next_boundary
 from intermarket import MarketView
 from market_calendar import SessionTimes, session_times, sessions_between
@@ -332,6 +332,7 @@ def main() -> None:
     p.add_argument("--data-dir", default="data")
     p.add_argument("--bar-minutes", type=int, choices=(1, 5), default=1)
     p.add_argument("--mock-brain", nargs="?", const="approve", choices=("approve", "heuristic"))
+    p.add_argument("--variant", choices=tuple(VARIANTS), default="default")
     p.add_argument("--equity", type=float, default=100_000.0)
     p.add_argument("--cost-mult", type=float, default=1.0, help="scale replay costs; 0 shows the gross edge")
     p.add_argument("--db", default=":memory:", help="replay journal; never the live DB_PATH")
@@ -340,7 +341,8 @@ def main() -> None:
     if a.mode == "replay" and not (a.date or (a.start and a.end)):
         p.error("replay needs --date, or --start and --end")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    asyncio.run(paper(load_config()) if a.mode == "paper" else replay(load_config(), a))
+    cfg = with_variant(load_config(), a.variant)
+    asyncio.run(paper(cfg) if a.mode == "paper" else replay(cfg, a))
 
 
 if __name__ == "__main__":

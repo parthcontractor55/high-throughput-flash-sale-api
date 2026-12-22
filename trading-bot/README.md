@@ -2,8 +2,8 @@
 
 IBKR paper only, with a Claude approval gate. Rules and audit: [STRATEGY.md](STRATEGY.md). Backtest: [RESULTS.md](RESULTS.md).
 
-> **Backtest verdict: the rules have no edge and lose to costs (-0.08R per trade, 2,482 trades, 2020-2026).** Use this for
-> paper testing and research only.
+> **Backtest verdict: the original rules lose money (-0.08R per trade). A simpler version, `--variant bo_wide_targets`, made
+> a small gain that is not statistically proven.** Paper testing and research only.
 
 ## Setup
 ```
@@ -36,7 +36,8 @@ date,high,low,close).
    optional; without it VIX falls back to VIXY.
 7. Check that historical and 5-second volumes use the same unit (shares or lots) in your TWS. A mismatch breaks RVOL.
 
-Then start `python main.py --mode paper` before 09:30 ET. Ctrl+C flattens and exits.
+Then start `python main.py --mode paper --variant bo_wide_targets` before 09:30 ET. Without `--variant` it runs the
+original, losing rules. Ctrl+C flattens and exits.
 
 ## Know before you run
 - The bot closes the **whole** net position in SPY, QQQ, NVDA and PLTR when it flattens. Use a paper account that holds
